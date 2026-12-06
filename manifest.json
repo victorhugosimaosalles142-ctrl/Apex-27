@@ -1,0 +1,18 @@
+{
+  "name": "Project2027 • Missão Bolsa 2029",
+  "short_name": "APEX 27",
+  "description": "Rotina, Treinos e Estudos para Bolsa 2029",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#ff6b35",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
