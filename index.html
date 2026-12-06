@@ -444,6 +444,10 @@ input[type=time].inp{width:112px;flex:none;font-family:var(--fm);font-size:15px;
         <button type="button" data-m="30" onclick="setT(30)"><b>30</b><span>Inglês</span></button>
         <button type="button" data-m="45" onclick="setT(45)"><b>45</b><span>SAT/OB</span></button>
       </div>
+      <div class="row">
+  <input class="inp" type="number" id="customMin" placeholder="Minutos livres (ex: 50, 90)..." min="1" max="240">
+  <button class="btn btn-dark" type="button" style="width:auto" onclick="setCustomT()">Definir</button>
+</div>
       <div class="ctrls">
         <button class="btn btn-icon" type="button" onclick="setT(lastM)" aria-label="Zerar cronômetro" title="Zerar"><svg class="i"><use href="#i-reset"/></svg></button>
         <button class="btn btn-pri btn-go" type="button" id="tbtn" onclick="togT()"></button>
@@ -476,6 +480,18 @@ input[type=time].inp{width:112px;flex:none;font-family:var(--fm);font-size:15px;
       </ul>
       <button class="btn btn-lime" type="button" onclick="quickW('Treino Completo Casa (25m)','17:30')"><svg class="i"><use href="#i-plus"/></svg>Adicionar à rotina</button>
     </article>
+    <article class="card wk">
+  <div class="wk-top">
+    <div class="wk-min">20<small>min</small></div>
+    <div><h3>Cardio & Core Explosivo</h3><p>4 rodadas</p></div>
+  </div>
+  <ul>
+    <li><b>30s</b> Corrida parada</li>
+    <li><b>15</b> Abdominal infra</li>
+    <li><b>10</b> Burpees</li>
+  </ul>
+  <button class="btn btn-lime" type="button" onclick="quickW('Cardio & Core Explosivo (20m)','18:00')">+ Adicionar à rotina</button>
+</article>
   </section>
 
   <!-- ESCUDO -->
@@ -520,6 +536,18 @@ input[type=time].inp{width:112px;flex:none;font-family:var(--fm);font-size:15px;
       </ol>
       <button class="copy" type="button" onclick="copyDns()"><code id="dnsHost">family.cloudflare-dns.com</code><span><svg class="i"><use href="#i-copy"/></svg>Copiar</span></button>
     </div>
+    <div class="card">
+  <div class="card-head">
+    <div class="hicon"><svg class="i"><use href="#i-bolt"/></svg></div>
+    <div class="grow"><h2>Blindagem Diária & Emergência</h2><p class="mut">Marque seus compromissos reais de hoje ou ative o protocolo de foco.</p></div>
+  </div>
+  <div class="chk-list">
+    <label class="chk-row"><input type="checkbox" onchange="if(this.checked){st.xp+=20;save();toast('+20 XP · Mente limpa!','shield')}"> Zero conteúdo +18 hoje</label>
+    <label class="chk-row"><input type="checkbox" onchange="if(this.checked){st.xp+=20;save();toast('+20 XP · Tempo controlado!','shield')}"> Jogos controlados hoje</label>
+    <label class="chk-row"><input type="checkbox" onchange="if(this.checked){st.xp+=20;save();toast('+20 XP · Foco total!','shield')}"> Estudei ou treinei hoje</label>
+  </div>
+  <button class="btn emerg" type="button" onclick="openLock()">🚨 Bateu vontade de procrastinar (Foco 25m)</button>
+</div>
   </section>
 
   <!-- COACH IA -->
@@ -566,12 +594,7 @@ input[type=time].inp{width:112px;flex:none;font-family:var(--fm);font-size:15px;
       <div class="kpi"><svg class="i"><use href="#i-shield"/></svg><div><span id="kClean">1</span><small>dias limpos</small></div></div>
     </div>
     <div class="sec-head"><h2>Conquistas</h2><span class="eyebrow" id="achCount">0/4</span></div>
-    <div class="achs">
-      <div class="ach" id="ach1"><div class="ach-ic"><svg class="i"><use href="#i-flame"/></svg></div><b>Primeiro Passo</b><small>Conclua 1 tarefa</small><span class="ach-p" id="ach1p"></span></div>
-      <div class="ach" id="ach2"><div class="ach-ic"><svg class="i"><use href="#i-dumbbell"/></svg></div><b>Corpo Ativo</b><small>Faça 1 treino</small><span class="ach-p" id="ach2p"></span></div>
-      <div class="ach" id="ach3"><div class="ach-ic"><svg class="i"><use href="#i-shield"/></svg></div><b>Mente Blindada</b><small>3 dias limpos</small><span class="ach-p" id="ach3p"></span></div>
-      <div class="ach" id="ach4"><div class="ach-ic"><svg class="i"><use href="#i-rocket"/></svg></div><b>Foco Total</b><small>Alcance 500 XP</small><span class="ach-p" id="ach4p"></span></div>
-    </div>
+<div class="ach-grid" id="achGrid"></div>
   </section>
 </div>
 
@@ -669,10 +692,22 @@ function tab(id) {
 }
 
 const ACH = [
-  {k:'a1', el:'ach1', ok:() => st.xp >= 50,       p:() => '0/1'},
-  {k:'a2', el:'ach2', ok:() => st.workouts >= 1,  p:() => Math.min(st.workouts, 1) + '/1'},
-  {k:'a3', el:'ach3', ok:() => st.clean >= 3,     p:() => Math.min(st.clean, 3) + '/3'},
-  {k:'a4', el:'ach4', ok:() => st.xp >= 500,      p:() => Math.min(st.xp, 500) + '/500'}
+  { k:'a1', n:'Primeiro Passo', d:'Ganhe 50 XP', ic:'flame', ok:()=>st.xp>=50, p:()=>Math.min(st.xp,50)+'/50' },
+  { k:'a2', n:'Corpo Ativo', d:'1 treino feito', ic:'dumbbell', ok:()=>st.workouts>=1, p:()=>Math.min(st.workouts,1)+'/1' },
+  { k:'a3', n:'Mente Blindada', d:'3 dias limpos', ic:'shield', ok:()=>st.clean>=3, p:()=>Math.min(st.clean,3)+'/3' },
+  { k:'a4', n:'Foco Inicial', d:'Alcance 500 XP', ic:'rocket', ok:()=>st.xp>=500, p:()=>Math.min(st.xp,500)+'/500' },
+  { k:'a5', n:'Consistência', d:'3 dias seguidos', ic:'flame', ok:()=>st.stk>=3, p:()=>Math.min(st.stk,3)+'/3' },
+  { k:'a6', n:'Atleta Jr', d:'5 treinos feitos', ic:'dumbbell', ok:()=>st.workouts>=5, p:()=>Math.min(st.workouts,5)+'/5' },
+  { k:'a7', n:'Escudo de Ferro', d:'7 dias limpos', ic:'shield', ok:()=>st.clean>=7, p:()=>Math.min(st.clean,7)+'/7' },
+  { k:'a8', n:'Rumo ao B2', d:'Alcance 1.000 XP', ic:'globe', ok:()=>st.xp>=1000, p:()=>Math.min(st.xp,1000)+'/1000' },
+  { k:'a9', n:'Semana Imbatível', d:'7 dias seguidos', ic:'trophy', ok:()=>st.stk>=7, p:()=>Math.min(st.stk,7)+'/7' },
+  { k:'a10', n:'Disciplina Pura', d:'15 treinos feitos', ic:'dumbbell', ok:()=>st.workouts>=15, p:()=>Math.min(st.workouts,15)+'/15' },
+  { k:'a11', n:'Fortaleza Mental', d:'14 dias limpos', ic:'shield', ok:()=>st.clean>=14, p:()=>Math.min(st.clean,14)+'/14' },
+  { k:'a12', n:'Nível 10', d:'Alcance 2.250 XP', ic:'bolt', ok:()=>st.xp>=2250, p:()=>Math.min(st.xp,2250)+'/2250' },
+  { k:'a13', n:'Hábito de Aço', d:'15 dias seguidos', ic:'flame', ok:()=>st.stk>=15, p:()=>Math.min(st.stk,15)+'/15' },
+  { k:'a14', n:'Máquina de Treino', d:'30 treinos feitos', ic:'dumbbell', ok:()=>st.workouts>=30, p:()=>Math.min(st.workouts,30)+'/30' },
+  { k:'a15', n:'Mestre do Foco', d:'30 dias limpos', ic:'shield', ok:()=>st.clean>=30, p:()=>Math.min(st.clean,30)+'/30' },
+  { k:'a16', n:'Bolsa 2029', d:'Alcance 5.000 XP', ic:'rocket', ok:()=>st.xp>=5000, p:()=>Math.min(st.xp,5000)+'/5000' }
 ];
 const MS = [3, 7, 14, 30, 60, 90, 180, 365];
 
@@ -774,19 +809,22 @@ function render() {
   $('kClean').textContent = st.clean;
 
   // achievements (once unlocked, they stay unlocked)
-  let changed = false, count = 0;
-  ACH.forEach(a => {
-    if (!st.ach[a.k] && a.ok()) {
-      st.ach[a.k] = 1; changed = true;
-      if (booted) toast('Conquista: ' + $(a.el).querySelector('b').textContent, 'trophy');
-    }
-    const on = !!st.ach[a.k];
-    if (on) count++;
-    $(a.el).classList.toggle('on', on);
-    $(a.el + 'p').textContent = on ? 'FEITO' : a.p();
-  });
-  $('achCount').textContent = count + '/' + ACH.length;
-  if (changed) localStorage.setItem('apx_v5', JSON.stringify(st));
+let changed = false, count = 0;
+const grid = $('achGrid');
+if (grid) grid.innerHTML = '';
+ACH.forEach(a => {
+  if (!st.ach[a.k] && a.ok()) {
+    st.ach[a.k] = 1; changed = true;
+    if (booted) toast('Conquista: ' + a.n, 'trophy');
+  }
+  const on = !!st.ach[a.k];
+  if (on) count++;
+  if (grid) {
+    grid.innerHTML += '<div class="ach' + (on ? ' on' : '') + '"><div class="ach-ic">' + ic(a.ic) + '</div><b>' + a.n + '</b><small>' + a.d + '</small><span class="ach-p">' + (on ? 'FEITO' : a.p()) + '</span></div>';
+  }
+});
+$('achCount').textContent = count + '/' + ACH.length;
+if (changed) localStorage.setItem('apx_v5', JSON.stringify(st));
 }
 
 function add() {
@@ -824,7 +862,38 @@ function quickW(title, time) {
   justAdded = id; save();
   toast('Treino adicionado em ' + DL[sel], 'dumbbell');
 }
-function addCleanDay() { st.clean++; st.xp += 100; save(); bump('pShield'); toast('Escudo firme · +100 XP', 'shield'); }
+function addCleanDay() {
+  const todayStr = new Date().toDateString();
+  const todayDay = new Date().getDay();
+  const doneToday = (st.sc[todayDay] || []).filter(t => t.done).length;
+
+  if (doneToday === 0) {
+    toast('Conclua pelo menos 1 missão hoje para liberar!', 'lock');
+    return;
+  }
+  if (st.lastCleanDate === todayStr) {
+    toast('Já registrado hoje! Volte amanhã.', 'lock');
+    return;
+  }
+
+  st.clean++;
+  st.xp += 100;
+  st.lastCleanDate = todayStr;
+  save();
+  bump('pShield');
+  toast('Dia limpo validado! +100 XP', 'shield');
+}
+
+// Notificação periódica de foco a cada 2 horas
+setInterval(() => {
+  if ('Notification' in window && Notification.permission === 'granted') {
+    new Notification('Apex 2027 · Mantenha o Foco', {
+      body: 'Lembrete: Beba água, revise sua rotina e mantenha o escudo ativo!',
+      icon: 'icon.svg'
+    });
+  }
+}, 2 * 60 * 60 * 1000);
+
 function resetCleanDay() { if (confirm('Zerar contador de dias limpos?')) { st.clean = 0; save(); } }
 function copyDns() {
   const h = $('dnsHost').textContent;
@@ -926,7 +995,7 @@ function closeLock() {
 
 /* ---------- coach IA ---------- */
 function updKey() {
-  $('kstat').textContent = 'Gemini 2.5 Flash · ' + (key ? 'conectado' : 'sem chave');
+  $('kstat').textContent = 'Gemini 3.5 Flash-Lite · ' + (key ? 'conectado' : 'sem chave');
   $('kbtn').classList.toggle('ok', !!key);
 }
 function togKey() { const b = $('kbox'); b.hidden = !b.hidden; if (!b.hidden) $('kinput').focus(); }
@@ -952,7 +1021,18 @@ function md(s) {
 }
 function qAsk(t) { $('cinp').value = t; ask(); }
 
-const hist = [];
+let hist = [];
+try { hist = JSON.parse(localStorage.getItem('apx_chat_v6')) || []; } catch (e) {}
+if (hist.length > 0) {
+  $('chat').innerHTML = '';
+  hist.forEach(m => {
+    const txt = (m.parts && m.parts[0] && m.parts[0].text) || '';
+    if (txt) addM(m.role === 'user' ? esc(txt) : md(txt), m.role === 'user' ? 'usr' : 'bot');
+  });
+}
+function saveChat() {
+  localStorage.setItem('apx_chat_v6', JSON.stringify(hist.slice(-40)));
+}
 let busy = false;
 async function ask() {
   const i = $('cinp'), q = i.value.trim();
@@ -963,6 +1043,7 @@ async function ask() {
   const ld = addM('<span class="typing"><i></i><i></i><i></i></span>', 'bot wait');
   const sys = 'Você é o Coach IA de um estudante de 16 anos (2º ano EM em 2027) focado em bolsa nos EUA (Medicina/Neurociência), inglês (Cambridge/DET), SAT, foguetes OBAFOG, exercícios físicos e positividade. Seja breve, amigável e motivador.';
   hist.push({role: 'user', parts: [{text: q}]});
+  saveChat();
   try {
     const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', {
       method: 'POST',
@@ -979,6 +1060,7 @@ async function ask() {
       addM(esc(m ? 'Erro: ' + m : 'Não consegui responder agora. Tente de novo.'), 'bot err');
     } else {
       hist.push({role: 'model', parts: [{text: txt}]});
+      saveChat();
       addM(md(txt), 'bot');
     }
   } catch (e) {
