@@ -685,7 +685,13 @@ function toast(msg, icon) {
 function bump(id) { const e = $(id); e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); }
 
 function tab(id) {
-  const TABS = ['rotina', 'foco', 'escudo', 'ia', 'stats'];
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('act', p.id === 'p-' + id));
+  document.querySelectorAll('.nbtn').forEach(b => b.classList.toggle('act', b.dataset.tab === id));
+  window.scrollTo({ top: 0 });
+  if (id === 'ia') { const c = $('chat'); c.scrollTop = c.scrollHeight; }
+}
+
+const TABS = ['rotina', 'foco', 'escudo', 'ia', 'stats'];
 let tx0 = 0, ty0 = 0;
 document.addEventListener('touchstart', e => {
   if (e.target.closest('.chips, .chat, input, select')) return;
@@ -704,11 +710,7 @@ document.addEventListener('touchend', e => {
     if (dx > 0 && idx > 0) tab(TABS[idx - 1]);
   }
 }, { passive: true });
-  document.querySelectorAll('.page').forEach(p => p.classList.toggle('act', p.id === 'p-' + id));
-  document.querySelectorAll('.nbtn').forEach(b => b.classList.toggle('act', b.dataset.tab === id));
-  window.scrollTo({top: 0});
-  if (id === 'ia') { const c = $('chat'); c.scrollTop = c.scrollHeight; }
-}
+
 
 const ACH = [
   { k:'a1', n:'Primeiro Passo', d:'Ganhe 50 XP', ic:'flame', ok:()=>st.xp>=50, p:()=>Math.min(st.xp,50)+'/50' },
