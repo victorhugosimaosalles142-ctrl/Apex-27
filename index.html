@@ -691,10 +691,11 @@ function tab(id) {
   if (id === 'ia') { const c = $('chat'); c.scrollTop = c.scrollHeight; }
 }
 
+document.body.style.touchAction = 'pan-y';
 const TABS = ['rotina', 'foco', 'escudo', 'ia', 'stats'];
 let tx0 = 0, ty0 = 0;
 document.addEventListener('touchstart', e => {
-  if (e.target.closest('.chips, .chat, input, select')) return;
+  if (e.target.closest('.chips, .chat, input, select, button')) return;
   tx0 = e.changedTouches[0].screenX;
   ty0 = e.changedTouches[0].screenY;
 }, { passive: true });
@@ -703,14 +704,14 @@ document.addEventListener('touchend', e => {
   const dx = e.changedTouches[0].screenX - tx0;
   const dy = e.changedTouches[0].screenY - ty0;
   tx0 = 0;
-  if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-    const cur = document.querySelector('.nbtn.act')?.dataset.tab || 'rotina';
+  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+    const activePage = document.querySelector('.page.act');
+    const cur = activePage ? activePage.id.replace('p-', '') : 'rotina';
     const idx = TABS.indexOf(cur);
-    if (dx < 0 && idx < TABS.length - 1) tab(TABS[idx + 1]);
+    if (dx < 0 && idx >= 0 && idx < TABS.length - 1) tab(TABS[idx + 1]);
     if (dx > 0 && idx > 0) tab(TABS[idx - 1]);
   }
 }, { passive: true });
-
 
 const ACH = [
   { k:'a1', n:'Primeiro Passo', d:'Ganhe 50 XP', ic:'flame', ok:()=>st.xp>=50, p:()=>Math.min(st.xp,50)+'/50' },
